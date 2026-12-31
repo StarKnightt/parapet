@@ -12,5 +12,30 @@
     <canvas id="game"></canvas>
     <div id="hud"></div>
     <script type="module" src="/src/main.ts"></script>
-  </body>
+  
+<!-- credits-line: who made it and where the code is. Only with "click to run", at the start and after Esc, never while playing or recording -->
+<style>
+#credits-line { position: fixed; right: 32px; bottom: 26px; z-index: 2147483000; display: flex; gap: 24px; white-space: nowrap; font: 400 13px/1.4 "Inter", "Segoe UI", system-ui, -apple-system, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #e9e4da; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+#credits-line.on { opacity: 0.68; visibility: visible; transition: opacity .4s; }
+#credits-line a { color: inherit; text-decoration: none; padding: 6px 0 3px; border-bottom: 1px solid transparent; cursor: pointer; pointer-events: auto; }
+#credits-line a:hover, #credits-line a:focus-visible { border-color: currentColor; outline: 0; }
+@media (max-width: 760px) { #credits-line { right: auto; left: 32px; top: 22px; bottom: auto; gap: 16px; letter-spacing: .06em; } }
+</style>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get("hud") === "0" || q.has("record") || q.has("nostar")) return;
+  // true while nobody runs: the "click to run" screen is there, at the start and again after Esc
+  function calm() { var o = document.querySelector("#hud .overlay"); return !!o && !o.classList.contains("hidden"); }
+  var el = document.createElement("div"); el.id = "credits-line";
+  [["made by prasenx", "https://x.com/prasenx"], ["code on github", "https://github.com/StarKnightt/parapet"]].forEach(function (l) {
+    var a = document.createElement("a"); a.textContent = l[0]; a.href = l[1]; a.target = "_blank"; a.rel = "noopener"; el.appendChild(a);
+  });
+  // a click or Enter on the links stays with them, it never starts the game under them; every other key goes to the game
+  ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "keydown", "keyup"].forEach(function (t) { el.addEventListener(t, function (e) { if (!e.key || e.key === "Enter") e.stopPropagation(); if (t === "click" && e.detail) e.target.blur(); }); });
+  document.body.appendChild(el);
+  setInterval(function () { el.classList.toggle("on", calm()); }, 150);
+})();
+</script>
+</body>
 </html>
